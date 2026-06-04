@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Bot - Document Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        /* File Upload */
+        .file-upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f8f9ff;
+        }
+
+        .file-upload-area:hover {
+            border-color: #764ba2;
+            background-color: #f0f2ff;
+        }
+
+        .file-upload-area.dragover {
+            border-color: #764ba2;
+            background-color: #e8e9ff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .upload-text strong {
+            color: #667eea;
+        }
+
+        /* File List */
+        .file-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .file-item-name {
+            color: #333;
+            flex: 1;
+        }
+
+        .file-item-size {
+            color: #999;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #ff5252;
+        }
+
+        /* Form Elements */
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            background-color: white;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+            padding: 12px 20px;
+        }
+
+        .btn-clear:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn-clear:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results */
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .result-metadata {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .model-info {
+            display: flex;
+            gap: 15px;
+        }
+
+        .model-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+        }
+
+        /* Error */
+        .error {
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border-left: 4px solid #d32f2f;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-submit {
+                max-width: 100%;
+            }
+
+            .result-metadata {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .model-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 QA Bot</h1>
+        <p class="subtitle">AI-Powered Document Analysis - Ask questions about your documents</p>
+
+        <form id="qaForm">
+            <!-- File Upload Section -->
+            <div class="form-section">
+                <div class="section-title">📁 Upload Documents</div>
+                <div class="file-upload-area" id="fileUploadArea">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">
+                        <strong>Click to upload</strong> or drag and drop<br>
+                        PDF, DOCX, CSV, or TXT (Max 10MB per file)
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.docx,.csv,.txt">
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+
+            <!-- Question Input -->
+            <div class="form-section">
+                <label for="question">❓ Your Question</label>
+                <textarea id="question" placeholder="Ask a question about your document..." required></textarea>
+            </div>
+
+            <!-- Prompt Type Selection -->
+            <div class="form-section">
+                <label for="promptType">🎯 Response Type</label>
+                <select id="promptType">
+                    <option value="default">Default - Standard answer</option>
+                    <option value="detailed">Detailed - Comprehensive analysis</option>
+                    <option value="concise">Concise - Brief answer</option>
+                    <option value="technical">Technical - Technical perspective</option>
+                </select>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="button-group">
+                <button type="submit" class="btn-submit" id="submitBtn">Submit</button>
+                <button type="reset" class="btn-clear">Clear</button>
+            </div>
+        </form>
+
+        <!-- Loading Indicator -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Processing your request...</div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error" id="error"></div>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <div class="result-title">✨ Answer</div>
+            <div class="result-content" id="resultContent"></div>
+            <div class="result-metadata">
+                <div class="model-info">
+                    <div class="model-item">
+                        <span>Model:</span>
+                        <span id="resultModel"></span>
+                    </div>
+                    <div class="model-item">
+                        <span>Provider:</span>
+                        <span id="resultProvider"></span>
+                    </div>
+                    <div class="model-item">
+                        <span>Type:</span>
+                        <span id="resultType"></span>
+                    </div>
+                    <div class="model-item">
+                        <span>Time:</span>
+                        <span id="resultTime"></span>
+                    </div>
+                </div>
+                <button type="button" class="copy-btn" id="copyBtn">📋 Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('qaForm');
+        const fileInput = document.getElementById('fileInput');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileList = document.getElementById('fileList');
+        const questionInput = document.getElementById('question');
+        const promptTypeSelect = document.getElementById('promptType');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const resultsDiv = document.getElementById('results');
+        const resultContent = document.getElementById('resultContent');
+        const resultModel = document.getElementById('resultModel');
+        const resultProvider = document.getElementById('resultProvider');
+        const resultType = document.getElementById('resultType');
+        const resultTime = document.getElementById('resultTime');
+        const copyBtn = document.getElementById('copyBtn');
+
+        let selectedFiles = [];
+
+        // File upload handling
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            selectedFiles = Array.from(files);
+            renderFileList();
+            updateSubmitButtonState();
+        }
+
+        function renderFileList() {
+            fileList.innerHTML = '';
+            selectedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+                fileItem.innerHTML = `
+                    <span class="file-item-name">${file.name}</span>
+                    <span class="file-item-size">${fileSize} MB</span>
+                    <button type="button" class="remove-btn" onclick="removeFile(${index})">Remove</button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            renderFileList();
+            updateSubmitButtonState();
+        }
+
+        function updateSubmitButtonState() {
+            const hasFiles = selectedFiles.length > 0;
+            const hasQuestion = questionInput.value.trim().length > 0;
+            submitBtn.disabled = !(hasFiles && hasQuestion);
+        }
+
+        questionInput.addEventListener('input', updateSubmitButtonState);
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (selectedFiles.length === 0) {
+                showError('Please upload at least one document');
+                return;
+            }
+
+            if (!questionInput.value.trim()) {
+                showError('Please enter a question');
+                return;
+            }
+
+            await submitQuery();
+        });
+
+        async function submitQuery() {
+            clearError();
+            resultsDiv.classList.remove('show');
+            loading.classList.add('show');
+            submitBtn.disabled = true;
+
+            try {
+                const formData = new FormData();
+                selectedFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+                formData.append('question', questionInput.value);
+                formData.append('promptType', promptTypeSelect.value);
+
+                const response = await fetch('/search/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.details || data.error || 'An error occurred');
+                    return;
+                }
+
+                // Display results
+                resultContent.textContent = data.output;
+                resultModel.textContent = data.model;
+                resultProvider.textContent = data.provider;
+                resultType.textContent = data.promptType;
+                resultTime.textContent = `${data.duration}ms`;
+                resultsDiv.classList.add('show');
+
+            } catch (err) {
+                showError(err.message || 'Network error occurred');
+            } finally {
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+                updateSubmitButtonState();
+            }
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        function clearError() {
+            errorDiv.classList.remove('show');
+            errorDiv.textContent = '';
+        }
+
+        // Copy to clipboard
+        copyBtn.addEventListener('click', () => {
+            const text = resultContent.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            });
+        });
+
+        // Initialize button state
+        updateSubmitButtonState();
+    </script>
+</body>
+</html>

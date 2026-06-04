@@ -1,0 +1,42 @@
+{
+  "name": "qa-bot",
+  "version": "1.0.0",
+  "description": "Full-Stack AI-Powered Question & Answer Bot for Document Analysis",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "ai",
+    "qa",
+    "document-analysis",
+    "langchain",
+    "openai"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.2",
+    "dotenv": "^16.4.5",
+    "langchain": "^0.3.0",
+    "@langchain/core": "^0.3.0",
+    "@langchain/openai": "^0.3.6",
+    "@langchain/anthropic": "^0.3.32",
+    "@langchain/groq": "^0.0.16",
+    "@langchain/community": "^0.3.57",
+    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.11.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "tsx": "^4.16.2",
+    "@types/node": "^22.18.12",
+    "@types/express": "^4.17.21",
+    "@types/multer": "^2.0.0"
+  }
+}
